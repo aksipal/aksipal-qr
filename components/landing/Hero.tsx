@@ -41,7 +41,7 @@ export function Hero() {
 
           <Reveal delay={0.15}>
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row lg:items-start lg:justify-start">
-              <Button href="/panel" size="lg" className="w-full sm:w-auto">
+              <Button href="/giris" size="lg" className="w-full sm:w-auto">
                 Ücretsiz menünü oluştur
                 <ArrowRight className="h-4 w-4" />
               </Button>

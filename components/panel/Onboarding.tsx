@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom'
 import { ArrowRight, Check, Loader2, Store, X } from 'lucide-react'
 import { slugify } from '@/lib/slug'
 import { checkSlugAction, createMenuAction } from '@/lib/panel-actions'
+import { doSignOut } from '@/lib/auth-actions'
 import { cn } from '@/lib/cn'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { MeshBackground } from '@/components/layout/MeshBackground'
@@ -60,6 +61,15 @@ export function Onboarding({ siteUrl }: { siteUrl: string }) {
       className="relative flex min-h-screen flex-col items-center justify-center px-5 py-10"
     >
       <MeshBackground />
+
+      <form action={doSignOut} className="absolute right-5 top-5">
+        <button
+          type="submit"
+          className="text-[13px] text-muted transition-colors hover:text-ink"
+        >
+          Çıkış yap
+        </button>
+      </form>
 
       <div className="mb-8">
         <BrandMark href="/qr" />

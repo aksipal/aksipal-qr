@@ -26,6 +26,7 @@ import { ThemeTab } from './ThemeTab'
 import { MenuTab, type MenuActions } from './MenuTab'
 import { LivePreview } from './LivePreview'
 import { QrPanel } from './QrPanel'
+import { AccountMenu, GuestMenuButton } from './AccountMenu'
 
 type TabId = 'isletme' | 'menu' | 'tema' | 'qr'
 
@@ -42,9 +43,11 @@ const newId = (prefix: string) => `${prefix}${++idCounter}`
 export function PanelApp({
   initialMenu,
   demo = false,
+  user,
 }: {
   initialMenu: Menu
   demo?: boolean
+  user?: { name?: string | null; email?: string | null }
 }) {
   // Çalışma kopyası — kaydedilene kadar yerel.
   const [menu, setMenu] = useState<Menu>(() => structuredClone(initialMenu))
@@ -188,6 +191,11 @@ export function PanelApp({
                 'Kaydet'
               )}
             </Button>
+            {demo ? (
+              <GuestMenuButton />
+            ) : (
+              <AccountMenu name={user?.name} email={user?.email} />
+            )}
           </div>
         </div>
       </header>

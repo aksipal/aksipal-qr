@@ -128,6 +128,39 @@ export async function getUserIdByEmail(email: string): Promise<string | null> {
   return u?.id ?? null
 }
 
+/** E-posta/şifre girişinde doğrulama için kullanıcıyı getirir. */
+export async function getUserAuthByEmail(
+  email: string,
+): Promise<{ id: string; name: string | null; passwordHash: string | null } | null> {
+  if (!db) return null
+  const [u] = await db
+    .select({ id: users.id, name: users.name, passwordHash: users.passwordHash })
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1)
+  return u ?? null
+}
+
+/** E-posta/şifre ile yeni kullanıcı oluşturur. */
+export async function createUserWithPassword(input: {
+  email: string
+  name: string
+  passwordHash: string
+}): Promise<{ ok: true; id: string } | { ok: false; error: 'exists' | 'db' }> {
+  if (!db) return { ok: false, error: 'db' }
+  const [existing] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, input.email))
+    .limit(1)
+  if (existing) return { ok: false, error: 'exists' }
+  const [u] = await db
+    .insert(users)
+    .values({ email: input.email, name: input.name, passwordHash: input.passwordHash })
+    .returning({ id: users.id })
+  return { ok: true, id: u.id }
+}
+
 export async function getBusinessIdByOwner(
   ownerId: string,
 ): Promise<{ id: string; slug: string } | null> {

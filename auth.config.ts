@@ -1,30 +1,21 @@
-import type { NextAuthConfig } from 'next-auth'
-import Google from 'next-auth/providers/google'
-
-// Master prompt adlandırması: GOOGLE_CLIENT_ID/SECRET. Auth.js varsayılanı
-// AUTH_GOOGLE_ID/SECRET de desteklenir.
+// Sağlayıcı sırları (master prompt adlandırması + Auth.js varsayılanı).
 const googleId = process.env.GOOGLE_CLIENT_ID ?? process.env.AUTH_GOOGLE_ID
 const googleSecret = process.env.GOOGLE_CLIENT_SECRET ?? process.env.AUTH_GOOGLE_SECRET
 
-/** Google sağlayıcısı için gerekli sırlar tanımlı mı? */
-export const isAuthConfigured = Boolean(googleId && googleSecret)
+export const googleCreds = { id: googleId, secret: googleSecret }
 
-/**
- * Edge-güvenli temel yapılandırma (DB importu yok) — middleware ve
- * tam auth bunu paylaşır. Sırlar yoksa sağlayıcı listesi boş kalır ve
- * uygulama "demo modu"nda açık çalışır.
- */
-export const authConfig: NextAuthConfig = {
+/** Google girişi mevcut mu? */
+export const hasGoogle = Boolean(googleId && googleSecret)
+
+/** E-posta/şifre girişi için DB yeterli (şifreler orada saklanır). */
+export const hasCredentials = Boolean(process.env.DATABASE_URL)
+
+/** Herhangi bir giriş yolu var mı? (auth kapısı aktif mi) */
+export const isAuthConfigured = hasGoogle || hasCredentials
+
+/** Edge-güvenli temel ayar — sağlayıcılar auth.ts'te eklenir. */
+export const baseAuthConfig = {
   trustHost: true,
   pages: { signIn: '/giris' },
-  session: { strategy: 'jwt' },
-  providers: isAuthConfigured
-    ? [
-        Google({
-          clientId: googleId,
-          clientSecret: googleSecret,
-          allowDangerousEmailAccountLinking: true,
-        }),
-      ]
-    : [],
+  session: { strategy: 'jwt' as const },
 }

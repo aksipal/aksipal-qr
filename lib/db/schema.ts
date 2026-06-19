@@ -23,6 +23,9 @@ export const users = pgTable('users', {
   email: text('email').notNull().unique(),
   name: text('name'),
   image: text('image'),
+  // E-posta/şifre ile kayıt olan kullanıcılar için bcrypt hash'i.
+  // Google kullanıcılarında null kalır.
+  passwordHash: text('password_hash'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
 

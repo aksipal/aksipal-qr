@@ -1,7 +1,8 @@
+import { redirect } from 'next/navigation'
 import { isDbConfigured } from '@/lib/db'
 import { isAuthConfigured } from '@/auth.config'
-import { getOwnerId } from '@/lib/owner'
-import { getMenuByOwnerId } from '@/lib/db/queries'
+import { auth } from '@/auth'
+import { getUserIdByEmail, getMenuByOwnerId } from '@/lib/db/queries'
 import { mavraMenu } from '@/lib/data'
 import { PanelApp } from '@/components/panel/PanelApp'
 import { Onboarding } from '@/components/panel/Onboarding'
@@ -11,8 +12,7 @@ import { siteConfig } from '@/lib/site'
 export const dynamic = 'force-dynamic'
 
 export default async function PanelPage() {
-  // Demo modu: DB ya da Google girişi henüz yapılandırılmadıysa
-  // Mavra örneğini salt-okunur göster (kaydetme devre dışı).
+  // Demo modu: DB ya da giriş hiç yapılandırılmadıysa Mavra'yı salt-okunur göster.
   if (!isDbConfigured || !isAuthConfigured) {
     return (
       <main id="icerik">
@@ -21,8 +21,12 @@ export default async function PanelPage() {
     )
   }
 
-  // Buraya geldiyse auth aktif — layout oturumu zaten doğruladı.
-  const ownerId = await getOwnerId()
+  const session = await auth()
+  const email = session?.user?.email
+  if (!email) redirect('/giris')
+
+  const user = { name: session.user?.name, email }
+  const ownerId = await getUserIdByEmail(email)
   if (!ownerId) return <Onboarding siteUrl={siteConfig.url} />
 
   const menu = await getMenuByOwnerId(ownerId)
@@ -30,7 +34,7 @@ export default async function PanelPage() {
 
   return (
     <main id="icerik">
-      <PanelApp initialMenu={menu} />
+      <PanelApp initialMenu={menu} user={user} />
     </main>
   )
 }
