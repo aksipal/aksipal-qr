@@ -1,0 +1,330 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===================================================================
+   AKSIPAL QR MENÜ — TASARIM TOKEN SİSTEMİ
+   Renkler boşlukla ayrılmış RGB kanalları olarak tutulur ki hem
+   Tailwind opaklık modifikasyonları (bg-accent/12) hem de çalışma
+   zamanında tema değişimi (--accent değişkenini değiştirmek) çalışsın.
+   =================================================================== */
+
+:root {
+  /* Yüzeyler & nötr tonlar (tema değişse de sabit) */
+  --bg: 14 13 11;
+  --surface: 26 24 21;
+  --surface-2: 33 30 26;
+  --surface-3: 39 35 32;
+  --border: 44 41 36;
+  --border-strong: 58 53 46;
+  --ink: 245 239 228;
+  --muted: 154 145 127;
+
+  /* Durum renkleri */
+  --success: 127 174 100;
+  --soldout: 107 99 88;
+
+  /* Vurgu (tema ile değişir — varsayılan: Altın) */
+  --accent: 217 164 65;
+  --accent-2: 194 65 12;
+  --accent-hover: 230 180 90;
+  --accent-press: 194 142 50;
+  --on-accent: 26 18 8;
+
+  /* Layout yardımcıları */
+  --header-h: 64px;
+  --radius-base: 14px;
+}
+
+/* ---- Seçilebilir tema vurguları (işletme sahibi panelden seçer) ---- */
+.theme-gold {
+  --accent: 217 164 65;
+  --accent-2: 194 65 12;
+  --accent-hover: 230 180 90;
+  --accent-press: 194 142 50;
+  --on-accent: 26 18 8;
+}
+.theme-olive {
+  --accent: 156 180 106;
+  --accent-2: 92 122 63;
+  --accent-hover: 176 198 131;
+  --accent-press: 132 156 86;
+  --on-accent: 22 26 14;
+}
+.theme-ember {
+  --accent: 224 86 59;
+  --accent-2: 140 29 24;
+  --accent-hover: 236 110 84;
+  --accent-press: 196 70 46;
+  --on-accent: 255 245 240;
+}
+.theme-teal {
+  --accent: 79 179 176;
+  --accent-2: 31 111 107;
+  --accent-hover: 108 200 197;
+  --accent-press: 60 156 153;
+  --on-accent: 8 22 21;
+}
+.theme-plum {
+  --accent: 176 124 198;
+  --accent-2: 107 46 122;
+  --accent-hover: 194 149 212;
+  --accent-press: 150 100 172;
+  --on-accent: 250 245 252;
+}
+.theme-copper {
+  --accent: 201 138 94;
+  --accent-2: 122 74 43;
+  --accent-hover: 217 160 121;
+  --accent-press: 176 116 74;
+  --on-accent: 26 16 8;
+}
+
+/* ===================================================================
+   TEMEL STİLLER
+   =================================================================== */
+@layer base {
+  * {
+    border-color: rgb(var(--border));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Sabit kategori şeridi altına kayan içerik için pay bırak */
+    scroll-padding-top: calc(var(--header-h) + 64px);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: rgb(var(--bg));
+    color: rgb(var(--ink));
+    font-feature-settings: 'ss01', 'cv01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Seçim rengi */
+  ::selection {
+    background-color: rgb(var(--accent) / 0.28);
+    color: rgb(var(--ink));
+  }
+
+  /* Klavye odak halkası — erişilebilirlik için zorunlu */
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent) / 0.55);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* İnce, temalı kaydırma çubuğu (WebKit) */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--border-strong));
+    border-radius: 9999px;
+    border: 2px solid rgb(var(--bg));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--muted) / 0.6);
+  }
+
+  /* Hareket azaltma tercihine saygı */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ===================================================================
+   YARDIMCI BİLEŞEN SINIFLARI
+   =================================================================== */
+@layer components {
+  /* Premium "yükseltilmiş yüzey" — her kartta üst hairline (rim light) */
+  .surface-card {
+    background-color: rgb(var(--surface));
+    border: 1px solid rgb(var(--border));
+    box-shadow:
+      0 1px 0 0 rgba(245, 239, 228, 0.04) inset,
+      0 8px 24px -8px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Cam (frosted) çubuk — yapışkan başlık ve alt eylem barı */
+  .glass {
+    background-color: rgb(var(--surface-3) / 0.72);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: inset 0 1px 0 0 rgba(245, 239, 228, 0.05);
+  }
+
+  /* Altın CTA dolgusu */
+  .btn-gold {
+    background-image: linear-gradient(
+      135deg,
+      rgb(var(--accent-hover)) 0%,
+      rgb(var(--accent)) 45%,
+      rgb(var(--accent-2)) 140%
+    );
+    color: rgb(var(--on-accent));
+  }
+
+  /* Sıcak gradyan-mesh ambians (sayfanın arkasında sabit) */
+  .mesh-bg {
+    background-image:
+      radial-gradient(60% 50% at 20% 10%, rgb(var(--accent) / 0.1), transparent 60%),
+      radial-gradient(50% 50% at 90% 20%, rgb(var(--accent-2) / 0.08), transparent 55%),
+      radial-gradient(70% 60% at 50% 110%, rgb(var(--accent) / 0.06), transparent 60%);
+  }
+
+  /* Fotoğraf üstü okunabilirlik gradyanı */
+  .img-scrim {
+    background-image: linear-gradient(
+      180deg,
+      rgba(14, 13, 11, 0) 40%,
+      rgba(14, 13, 11, 0.85) 100%
+    );
+  }
+
+  /* Editöryel menü "noktalı fiyat bağlayıcısı" */
+  .price-leader {
+    flex: 1;
+    margin: 0 10px 5px;
+    border-bottom: 1px dotted rgb(var(--muted) / 0.4);
+  }
+
+  /* Yasal metin (KVKK / çerez / koşullar) tipografisi */
+  .prose-legal {
+    color: rgb(var(--muted));
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .prose-legal > * + * {
+    margin-top: 1rem;
+  }
+  .prose-legal h2 {
+    color: rgb(var(--ink));
+    font-family: var(--font-display), serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-top: 2.5rem;
+    margin-bottom: 0.25rem;
+  }
+  .prose-legal h3 {
+    color: rgb(var(--ink));
+    font-weight: 600;
+    font-size: 1rem;
+    margin-top: 1.5rem;
+  }
+  .prose-legal strong {
+    color: rgb(var(--ink));
+    font-weight: 600;
+  }
+  .prose-legal a {
+    color: rgb(var(--accent));
+    text-underline-offset: 2px;
+  }
+  .prose-legal a:hover {
+    text-decoration: underline;
+  }
+  .prose-legal ul {
+    list-style: disc;
+    padding-left: 1.4rem;
+  }
+  .prose-legal ol {
+    list-style: decimal;
+    padding-left: 1.4rem;
+  }
+  .prose-legal li + li {
+    margin-top: 0.4rem;
+  }
+  .prose-legal table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .prose-legal th,
+  .prose-legal td {
+    border: 1px solid rgb(var(--border));
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .prose-legal th {
+    color: rgb(var(--ink));
+    background: rgb(var(--surface-2) / 0.5);
+    font-weight: 600;
+  }
+
+  /* Yükleniyor parıltısı (skeleton shimmer) */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: rgb(var(--surface-2));
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      rgb(var(--surface-3) / 0.6),
+      transparent
+    );
+    animation: shimmer 1.6s infinite;
+  }
+}
+
+/* ===================================================================
+   YARDIMCI UTİLİTELER
+   =================================================================== */
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  /* Yatay kategori şeridinde kaydırma çubuğunu gizle */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* Kart başlığı için izgaralanmış kesme (2 satır) */
+  .clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* İnce film greni (noise) — sayfanın üstünde sabit, tıklanamaz katman.
+   GrainOverlay bileşeni bu sınıfı kullanır. */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

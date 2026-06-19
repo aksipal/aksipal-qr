@@ -1,0 +1,190 @@
+# MASTER PROMPT — Aksipal QR Menü Platformu
+
+> Bu doküman, projeyi sıfırdan kurman için hazırlanmış eksiksiz bir brief'tir.
+> VSCode içindeki Claude'a (veya herhangi bir kodlama AI'ına) bölüm bölüm verilebilir.
+> Aşama sırası: **1) UI/Frontend → 2) Backend (Neon) → 3) Deploy (Vercel)**.
+> Bu prompt öncelikle **Aşama 1 (UI)** içindir; backend/deploy kısımları en sonda referans olarak verilmiştir.
+
+---
+
+## 0. PROJE ÖZETİ (AI'a verilecek bağlam)
+
+Sen kıdemli bir full-stack geliştirici ve ürün tasarımcısısın. Restoran, kafe ve tüm yeme-içme işletmeleri için **ücretsiz, sınırsız ve kalıcı** bir QR menü platformu kuruyorsun.
+
+**Temel vaat:** İşletme sahibi Google ile giriş yapar, menüsünü oluşturur, kendine özel kalıcı bir link (`aksipal.com/m/isletme-adi`) ve QR kod alır. QR kod **bir kez basılır, yıllarca asla değişmez** — içerik panelden güncellenir, QR aynı kalır. Yeniden baskı yok, abonelik yok, ürün/dil limiti yok.
+
+**Rakiplerden farkımız:**
+- Piyasadaki ücretli sistemler (FoodQR, KobiQR, Tabpad, RestoranQR, dijitalqr.menu) ücretsiz planı kısıtlıyor: 8 ürün, 3 kategori, 2 dil, 30 gün gibi limitler koyuyorlar; gerçek özellikler paywall arkasında.
+- Biz bu limitlerin tamamını ücretsiz veriyoruz. Para yerine talep ettiğimiz tek şey: marka görünürlüğü (menü altında ince bir "Powered by Aksipal" imzası).
+- **En kritik fark görsel kalite.** Ücretli sistemlerin çoğu jenerik şablon görünüyor. Bizimki premium, akıcı, her sektöre uyarlanabilir ve müşteride "bu ücretli olmalı" hissi yaratacak kalitede olacak.
+
+**Hedef ölçek:** Başlangıçta 100-300 işletme. Ücretsiz altyapı (Neon + Vercel) bunu rahat taşır.
+
+---
+
+## 1. TEKNOLOJİ YIĞINI (kesinleşmiş — değiştirme)
+
+| Katman | Seçim | Neden |
+|---|---|---|
+| Framework | **Next.js 14 (App Router)** | Mevcut uzmanlık; SSR ile menü sayfaları SEO'ya açık |
+| Dil | **TypeScript** | Tip güvenliği |
+| Stil | **Tailwind CSS** | Hızlı, tutarlı |
+| Animasyon | **Framer Motion** | Premium his için mikro etkileşimler |
+| Veritabanı | **Neon (Serverless Postgres)** | Scale-to-zero, ~1sn uyanma, duraklatma yok, ücretsiz |
+| ORM | **Drizzle ORM** | Hafif, TypeScript-native, Neon ile uyumlu |
+| Auth | **Auth.js (NextAuth v5) + Google Provider** | Google ile tek tık giriş |
+| QR üretimi | **qrcode** (npm) | Client + server tarafında çalışır |
+| Deploy | **Vercel** | Next.js native, ücretsiz tier |
+| İkonlar | **lucide-react** | Tutarlı, hafif |
+
+> NOT: Mevcut tek dosyalık HTML demo sadece kavram kanıtıydı. Bu proje gerçek Next.js uygulamasıdır.
+
+---
+
+## 2. AŞAMA 1 — UI / FRONTEND (şimdi yapılacak)
+
+Bu aşamada **backend bağlanmadan**, tasarımı ve akışı tamamen kuracağız. Veriler şimdilik mock (sahte) state ile çalışacak; Aşama 2'de Neon'a bağlanacak. Böylece videoda önce çarpıcı arayüzü gösterip sonra "şimdi buna gerçek veritabanı bağlıyoruz" geçişi yapılabilir.
+
+### 2.1 Tasarım Yönü (premium his için zorunlu kurallar)
+
+**Genel ilke:** Şablon gibi görünmeyecek. Her karar bilinçli olacak. Ücretli rakiplerden görsel olarak üstün duracak.
+
+**Renk paleti** — koyu, sofistike, iştah açıcı bir taban (yemek temasına uygun):
+```
+--bg:        #0E0D0B   (neredeyse siyah, sıcak tonlu)
+--surface:   #1A1815   (kart yüzeyi)
+--border:    #2C2924   (ince ayraçlar)
+--ink:       #F5EFE4   (ana metin, kırık beyaz)
+--muted:     #9A917F   (ikincil metin)
+--accent:    #D9A441   (sıcak altın — premium, iştah açıcı)
+--accent-2:  #C2410C   (terracotta vurgu, sınırlı kullanım)
+```
+> İşletme sahibi kendi markası için **tema rengini değiştirebilmeli** (sektöre uyarlanabilirlik). Altın varsayılan; kullanıcı paletten seçer (örn. yeşil=sağlıklı/vegan, kırmızı=et/ızgara, mavi=deniz ürünleri).
+
+**Tipografi** — jenerik olmayan, karakterli eşleştirme:
+- Display (başlıklar): karakterli bir serif veya yüksek kontrastlı font (örn. "Fraunces", "Playfair Display" değil — daha az klişe bir seçim tercih et, örn. **Fraunces** veya **Instrument Serif**). Sınırlı ve büyük kullan.
+- Body (gövde): temiz bir sans-serif (**Inter** veya **Geist**).
+- Sayı/fiyat: tabular-nums özelliği aktif olsun ki fiyatlar hizalı dursun.
+
+**Hareket (Framer Motion):**
+- Sayfa yüklenince menü kategorileri sırayla belirsin (stagger).
+- Ürün kartlarına hover'da hafif yükselme.
+- Kategori geçişlerinde yumuşak fade/slide.
+- `prefers-reduced-motion` saygı gösterilsin.
+- Abartma — premium his "az ama öz" hareketten gelir.
+
+**İmza öğesi (bu projeyi akılda kalıcı yapacak tek şey):**
+Menü sayfasında, kategoriler arası gezinen yapışkan (sticky) bir kategori şeridi + ürün kartlarında yumuşak görsel geçişler. Müşteri telefonda kaydırırken sinema gibi aksın. Bu, ücretli rakiplerin yapamadığı premium dokunuş olacak.
+
+### 2.2 Sayfalar ve Akış
+
+**A) Landing / Tanıtım sayfası** (`/qr` veya ana giriş)
+- Hero: "Ücretsiz QR Menü. Bir kez bas, yıllarca kullan." gibi net bir vaat.
+- Canlı önizleme: ziyaretçi anında örnek bir menünün nasıl göründüğünü görsün.
+- Rakip karşılaştırması: bizde sınırsız olan (ürün, dil, kategori, süre) — onlarda ücretli olan.
+- CTA: "Google ile başla — 2 dakikada menün hazır."
+
+**B) Giriş** — Google ile tek tık (Auth.js). Başka alan yok.
+
+**C) Yönetim Paneli** (`/panel`) — giriş yapmış işletme sahibi için:
+- İşletme bilgileri: ad, alt başlık, logo, tema rengi, dil(ler).
+- Kategori yönetimi: ekle/sil/sırala (drag-drop ideal).
+- Ürün yönetimi: ad, açıklama, fiyat, görsel (opsiyonel), kategori, "tükendi" etiketi.
+- Çoklu dil: TR/EN (ve istenirse daha fazla) — her ürün için çeviri alanı.
+- Canlı önizleme: panelin yanında menünün gerçek görünümü anlık güncellensin.
+- QR kod: işletmenin kalıcı linkini gösteren QR — indir (PNG/SVG) + yazdır.
+
+**D) Genel Menü Sayfası** (`/m/[slug]`) — müşterinin QR okutunca gördüğü sayfa:
+- Mobil-öncelikli (çoğu kullanıcı telefonda).
+- Hızlı açılış (SSR, görseller lazy-load).
+- Yapışkan kategori navigasyonu.
+- Dil değiştirici (işletme çoklu dil eklediyse).
+- İşletme logosu + teması uygulanmış.
+- Altta ince "Powered by Aksipal" imzası (gizli ücretimiz).
+- **Bu sayfanın URL'i ve QR'ı asla değişmez** — içerik panelden güncellenir.
+
+### 2.3 Aşama 1 Çıktısı
+
+Çalışan, mock veriyle dolu, tamamen tasarlanmış bir Next.js uygulaması:
+- Landing + Panel + Menü sayfaları görsel olarak bitmiş.
+- Panelde yapılan değişiklik (mock state) önizlemeye anlık yansıyor.
+- Mobil ve masaüstü responsive.
+- Henüz veritabanı/auth yok — bunlar Aşama 2.
+
+---
+
+## 3. AŞAMA 2 — BACKEND (sonra yapılacak — referans)
+
+> Bu kısma UI bitince geçilecek. Şimdilik yön göstermesi için burada.
+
+**Veritabanı şeması (Drizzle + Neon Postgres):**
+```
+users        → id, google_id, email, created_at
+businesses   → id, owner_id(FK users), slug(benzersiz), name, subtitle,
+               logo_url, theme_color, default_lang, langs[], created_at
+categories   → id, business_id(FK), name_tr, name_en, sort_order
+items        → id, category_id(FK), name_tr, name_en, desc_tr, desc_en,
+               price, image_url, is_sold_out, sort_order
+```
+- `slug` benzersiz ve kalıcı — QR bu slug'a işaret eder, asla değişmez.
+- Drizzle migration ile şema yönetilir.
+- Row-Level Security mantığı: kullanıcı sadece kendi işletmesini düzenleyebilir.
+
+**Auth (Auth.js v5):**
+- Google provider, tek sağlayıcı.
+- İlk girişte `users` + boş bir `businesses` kaydı oluştur, kullanıcıya slug seçtir.
+
+**Görsel yükleme:** Ürün görselleri için ücretsiz bir çözüm (Vercel Blob ücretsiz tier veya Cloudinary ücretsiz). Aşama 2'de netleştir.
+
+---
+
+## 4. AŞAMA 3 — DEPLOY (en son — referans)
+
+- **Neon:** proje oluştur, connection string'i al, env'e koy. Scale-to-zero açık.
+- **Vercel:** repo bağla, env değişkenlerini gir (DATABASE_URL, GOOGLE_CLIENT_ID/SECRET, NEXTAUTH_SECRET, NEXTAUTH_URL).
+- **Domain:** `aksipal.com/qr` (landing) ve `aksipal.com/m/[slug]` (menüler) — mevcut sitenin alt rotaları veya subpath olarak bağla.
+- Google OAuth konsolunda redirect URI'ları production domainine göre ayarla.
+
+> Ticari kullanım notu: Vercel Hobby planı teknik olarak ticari olmayan kullanım için. Uygulama ücretsiz sunulduğundan ve takip zorunluluğu olmadığından gri bölgede; trafik büyürse Vercel Pro ($20/ay) düşünülmeli. Şimdilik sorun değil.
+
+---
+
+## 5. AI'A VERİLECEK İLK KOMUT (Aşama 1 başlangıcı)
+
+Aşağıdakini VSCode'daki Claude'a kopyala-yapıştır yaparak başla:
+
+```
+Yukarıdaki master prompt'un AŞAMA 1 (UI/Frontend) kısmını uygula.
+
+Next.js 14 (App Router) + TypeScript + Tailwind + Framer Motion ile,
+backend olmadan, mock state ile çalışan eksiksiz bir QR menü uygulaması kur.
+
+Tasarım kurallarına (2.1) harfiyen uy: premium görünüm, belirtilen palet,
+karakterli tipografi, ölçülü Framer Motion hareketleri, yapışkan kategori
+navigasyonu imza öğesi.
+
+Şu üç sayfayı tam çalışır halde yap:
+1. Landing (/qr) — vaat, canlı önizleme, rakip karşılaştırması, CTA
+2. Panel (/panel) — işletme bilgileri, kategori/ürün yönetimi, tema rengi,
+   çoklu dil, anlık canlı önizleme, QR üretimi (qrcode ile)
+3. Menü (/m/[slug]) — mobil-öncelikli müşteri görünümü, yapışkan kategori
+   şeridi, dil değiştirici, tema uygulanmış, altta "Powered by Aksipal"
+
+Mock veriyle (örnek bir kafe menüsü) doldur. Mobil + masaüstü responsive olsun.
+Önce kısa bir tasarım planı (renk/font/layout/imza) sun, sonra kodu yaz.
+Tek seferde çalışır, kopyala-çalıştır halde teslim et.
+```
+
+---
+
+## 6. VİDEO İÇİN NOTLAR (içerik stratejisi)
+
+- **Hook:** "Restoranlar QR menü için aylık ücret ödüyor. Sınırsız ve kalıcı olanını ücretsiz yapıyorum."
+- **Akış:** önce premium UI'ı göster (izleyici "vay" desin) → panelden menü oluşturmayı göster → QR üret → telefonla okut, menü açılsın → "bir kez bas, yıllarca kullan" vurgusu.
+- **Köprü:** "Bu arayüzü gördünüz; şimdi buna gerçek veritabanı (Neon) bağlayıp herkesin kullanabileceği canlı servise çeviriyoruz" → backend serisine geçiş.
+- **CTA:** "Kendi ücretsiz QR menünü oluştur: aksipal.com/qr — ve daha fazla ücretsiz araç için abone ol."
+- Demoda görselliğe ağırlık ver; kod detayını izleyiciyi sıkmayacak kadar göster.
+
+---
+
+*Hazırlayan referans: Aksipal — AI çağında işletmeniz için modern web ve otomasyon çözümleri.*
