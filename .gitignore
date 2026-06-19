@@ -25,9 +25,15 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
-.env*.local
+# env files — PUBLIC REPO: tüm gerçek env dosyalarını yok say,
+# yalnızca değerleri boş olan .env.example paylaşılır.
 .env
+.env.*
+!.env.example
+
+# yerel/gizli yardımcılar
+*.local
+dbcheck.ts
 
 # vercel
 .vercel
