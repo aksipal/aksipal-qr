@@ -11,10 +11,12 @@ import {
   X,
   Check,
   ExternalLink,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react'
 import Link from 'next/link'
 import type { Business, Lang, Menu, MenuCategory, MenuItem, ThemeId } from '@/lib/types'
-import { mavraMenu } from '@/lib/data'
+import { saveMenuAction } from '@/lib/panel-actions'
 import { langShort } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { BrandMark } from '@/components/ui/BrandMark'
@@ -37,13 +39,21 @@ const tabs: { id: TabId; label: string; icon: typeof Store }[] = [
 let idCounter = 1000
 const newId = (prefix: string) => `${prefix}${++idCounter}`
 
-export function PanelApp() {
-  // Çalışma kopyası — paylaşılan mock veriyi bozmadan düzenle.
-  const [menu, setMenu] = useState<Menu>(() => structuredClone(mavraMenu))
+export function PanelApp({
+  initialMenu,
+  demo = false,
+}: {
+  initialMenu: Menu
+  demo?: boolean
+}) {
+  // Çalışma kopyası — kaydedilene kadar yerel.
+  const [menu, setMenu] = useState<Menu>(() => structuredClone(initialMenu))
   const [tab, setTab] = useState<TabId>('isletme')
   const [previewLang, setPreviewLang] = useState<Lang>(menu.business.defaultLang)
   const [mobilePreview, setMobilePreview] = useState(false)
   const [savedToast, setSavedToast] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   const updateBusiness = useCallback((partial: Partial<Business>) => {
     setMenu((m) => ({ ...m, business: { ...m.business, ...partial } }))
@@ -115,9 +125,33 @@ export function PanelApp() {
     [],
   )
 
-  const handleSave = () => {
-    setSavedToast(true)
-    window.setTimeout(() => setSavedToast(false), 2000)
+  const handleSave = async () => {
+    if (demo) {
+      setErrorMsg('Bu bir demo önizlemedir — kaydetmek için Google ile giriş yapın.')
+      window.setTimeout(() => setErrorMsg(null), 3500)
+      return
+    }
+    setSaving(true)
+    setErrorMsg(null)
+    try {
+      const res = await saveMenuAction(menu)
+      if (res.ok) {
+        setSavedToast(true)
+        window.setTimeout(() => setSavedToast(false), 2200)
+      } else {
+        setErrorMsg(
+          res.error === 'auth'
+            ? 'Oturum gerekli — lütfen tekrar giriş yapın.'
+            : 'Kaydedilemedi, lütfen tekrar deneyin.',
+        )
+        window.setTimeout(() => setErrorMsg(null), 4000)
+      }
+    } catch {
+      setErrorMsg('Bir hata oluştu, lütfen tekrar deneyin.')
+      window.setTimeout(() => setErrorMsg(null), 4000)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -126,9 +160,15 @@ export function PanelApp() {
       <header className="glass sticky top-0 z-50 border-b border-border/70">
         <div className="mx-auto flex h-16 max-w-panel items-center gap-3 px-4 sm:px-6">
           <BrandMark />
-          <span className="hidden items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2.5 py-1 text-[11.5px] font-medium text-success sm:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-success" /> Yayında
-          </span>
+          {demo ? (
+            <span className="hidden items-center gap-1.5 rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 text-[11.5px] font-medium text-accent sm:inline-flex">
+              Demo önizleme
+            </span>
+          ) : (
+            <span className="hidden items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2.5 py-1 text-[11.5px] font-medium text-success sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-success" /> Yayında
+            </span>
+          )}
           <div className="ml-auto flex items-center gap-2">
             <Button
               href={`/m/${menu.business.slug}`}
@@ -139,8 +179,14 @@ export function PanelApp() {
             >
               Menüyü aç <ExternalLink className="h-3.5 w-3.5" />
             </Button>
-            <Button onClick={handleSave} size="sm">
-              Kaydet
+            <Button onClick={handleSave} size="sm" disabled={saving}>
+              {saving ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Kaydediliyor
+                </>
+              ) : (
+                'Kaydet'
+              )}
             </Button>
           </div>
         </div>
@@ -274,9 +320,26 @@ export function PanelApp() {
         )}
       </AnimatePresence>
 
+      {/* Hata toast */}
+      <AnimatePresence>
+        {errorMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            className="glass fixed bottom-20 left-1/2 z-[95] flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full border border-accent-2/40 px-4 py-2.5 text-[13.5px] text-ink shadow-pop lg:bottom-6"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 text-accent-2" />
+            {errorMsg}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="mx-auto max-w-panel px-4 pb-8 sm:px-6">
         <p className="text-center text-[12px] text-muted/70">
-          Bu panel Aşama 1 demosudur — değişiklikler tarayıcıda tutulur.{' '}
+          {demo
+            ? 'Bu bir demo önizlemedir — kendi menünü oluşturmak için giriş yap. '
+            : 'Değişiklikler “Kaydet” ile menüne anında yansır. '}
           <Link href="/qr" className="text-muted hover:text-accent">
             Ana sayfa
           </Link>

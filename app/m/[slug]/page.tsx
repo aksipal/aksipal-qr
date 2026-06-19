@@ -9,9 +9,11 @@ import { MenuView } from '@/components/menu/MenuView'
 // generateMetadata + sayfa tek bir veri okumasını paylaşsın (Neon → mock fallback).
 const loadMenu = cache((slug: string) => getMenu(slug))
 
-// Aşama 1'de menü kaydı sabit: yalnızca üretilen slug'lar geçerli, gerisi
-// gerçek 404 döner (soft-404 önlenir). Aşama 2'de DB'ye geçince true yapılır.
-export const dynamicParams = false
+// Çok kiracılı canlı kullanım: build sırasında bilinmeyen (yeni oluşturulan)
+// menüler de çalışsın diye dinamik. revalidate + kaydetmede revalidatePath ile
+// taze kalır.
+export const dynamicParams = true
+export const revalidate = 60
 
 interface Props {
   params: { slug: string }

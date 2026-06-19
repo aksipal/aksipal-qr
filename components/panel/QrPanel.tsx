@@ -43,10 +43,12 @@ export function QrPanel({
   }
 
   const downloadSvg = () => {
+    if (!svgStr) return
     const blob = new Blob([svgStr], { type: 'image/svg+xml' })
     const url = URL.createObjectURL(blob)
     triggerDownload(url, `${slug}-qr.svg`)
-    URL.revokeObjectURL(url)
+    // İndirme başlasın diye temizliği geciktir (bazı tarayıcılar erken iptal eder).
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500)
   }
 
   const copyLink = async () => {

@@ -29,7 +29,7 @@ export function LandingNav() {
             <Button href="/m/mavra" variant="ghost" size="sm" className="hidden sm:inline-flex">
               Canlı örnek
             </Button>
-            <Button href="/giris" size="sm">
+            <Button href="/panel" size="sm">
               Ücretsiz başla
             </Button>
           </div>

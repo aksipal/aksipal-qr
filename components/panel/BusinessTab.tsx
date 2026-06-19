@@ -1,5 +1,6 @@
 'use client'
 
+import { Lock } from 'lucide-react'
 import type { Business, Lang } from '@/lib/types'
 import { FormField, TextInput, TextArea } from './fields'
 
@@ -62,19 +63,14 @@ export function BusinessTab({
             placeholder="M"
           />
         </FormField>
-        <FormField label="URL adresi (slug)" hint="Kalıcı menü adresin: /m/...">
-          <TextInput
-            value={business.slug}
-            onChange={(e) =>
-              onChange({
-                slug: e.target.value
-                  .toLocaleLowerCase('tr')
-                  .replace(/[^a-z0-9-]/g, '-')
-                  .replace(/-+/g, '-'),
-              })
-            }
-            placeholder="isletme-adi"
-          />
+        <FormField
+          label="Menü adresi (kalıcı)"
+          hint="QR kodun bu adrese işaret eder — değiştirilemez."
+        >
+          <div className="flex h-11 items-center gap-2 rounded-sm border border-border bg-surface-2/60 px-3.5 text-[14px] text-muted">
+            <span className="truncate">/m/{business.slug}</span>
+            <Lock className="ml-auto h-3.5 w-3.5 shrink-0 text-muted/60" />
+          </div>
         </FormField>
       </div>
 

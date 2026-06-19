@@ -25,8 +25,8 @@ export function FinalCta() {
               yok.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button href="/giris" size="lg" className="w-full sm:w-auto">
-                Google ile ücretsiz başla
+              <Button href="/panel" size="lg" className="w-full sm:w-auto">
+                Ücretsiz menünü oluştur
                 <ArrowRight className="h-4 w-4" />
               </Button>
               <Button href="/m/mavra" variant="secondary" size="lg" className="w-full sm:w-auto">
