@@ -14,7 +14,7 @@ export default function CerezPolitikasiPage() {
     <LegalPage
       title="Çerez Politikası"
       updated="17 Haziran 2026"
-      intro="Bu Çerez Politikası, Aksipal QR Menü (“Platform”, “biz”) tarafından işletilen aksipal.com ve alt sayfalarında çerezlerin nasıl kullanıldığını açıklar. KVKK ve Kişisel Verileri Koruma Kurulu’nun Çerez Uygulamaları Hakkında Rehberi ile uyumlu olarak hazırlanmıştır."
+      intro="Bu Çerez Politikası, Aksipal QR Menü (“Platform”, “biz”) tarafından işletilen aksipal-qr.com ve alt sayfalarında çerezlerin nasıl kullanıldığını açıklar. KVKK ve Kişisel Verileri Koruma Kurulu’nun Çerez Uygulamaları Hakkında Rehberi ile uyumlu olarak hazırlanmıştır."
     >
       <h2>1. Çerez Nedir?</h2>
       <p>

@@ -38,7 +38,7 @@ karşılandığını, eklemeniz gereken görselleri ve doldurulacak alanları li
 
 ## 3. Yayına almadan önce doldurulacaklar
 
-1. **Alan adı**: `.env.local` → `NEXT_PUBLIC_SITE_URL=https://aksipal.com` (canonical, sitemap, OG, QR linkleri bunu kullanır). Şu an `http://localhost:3000`.
+1. **Alan adı**: `.env.local` → `NEXT_PUBLIC_SITE_URL=https://aksipal-qr.com` (canonical, sitemap, OG, QR linkleri bunu kullanır). Şu an `http://localhost:3000`. Marka/kredi linki (`lib/site.ts` → `brand.href`) ayrıca `aksipal.com` olarak kalır.
 2. **İletişim e-postası**: `lib/site.ts` → `contactEmail` (şu an `iletisim@aksipal.com`).
 3. **Yasal metin placeholder'ları**: `/cerez-politikasi`, `/gizlilik-politikasi`, `/kullanim-kosullari` içindeki `[Ticari unvan]`, `[adres]`, `[VERBİS no]`, `[X gün]`, `[il]` alanları. **Önemli:** yurt dışı veri aktarımı (Google), VERBİS yükümlülüğü ve saklama süreleri için bir hukuk danışmanından onay alın (araştırmada işaretlendi).
 4. **Instagram/sosyal**: `components/layout/Footer.tsx` içindeki `instagram.com/aksipal`.

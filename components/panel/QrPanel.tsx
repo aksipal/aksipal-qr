@@ -21,7 +21,7 @@ export function QrPanel({
 
   // Kalıcı menü adresi — QR bunu işaret eder, asla değişmez.
   const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://aksipal.com'
+    typeof window !== 'undefined' ? window.location.origin : 'https://aksipal-qr.com'
   const menuUrl = `${origin}/m/${slug}`
 
   useEffect(() => {

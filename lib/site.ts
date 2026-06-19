@@ -4,9 +4,11 @@ export const siteConfig = {
   shortName: 'Aksipal',
   description:
     'Restoran ve kafeler için ücretsiz, sınırsız ve kalıcı QR menü. Google ile giriş yap, menünü oluştur, QR kodunu bir kez bas, yıllarca kullan.',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aksipal.com',
+  // Ürünün yayınlandığı adres (canonical, sitemap, OG, QR linkleri).
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://aksipal-qr.com',
   brand: {
-    /** Sağ alttaki imza ve menü altı "Powered by" buraya yönlenir. */
+    // MARKA linki: sağ alttaki "Tasarım: Aksipal" ve menü altı "Powered by"
+    // buraya yönlenir — bu, ürün adresi DEĞİL, asıl Aksipal markasıdır.
     href: 'https://aksipal.com',
     label: 'Aksipal',
   },

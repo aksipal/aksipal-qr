@@ -63,12 +63,12 @@ npm run dev
    - **Authorized JavaScript origins**:
      ```
      http://localhost:3000
-     https://aksipal.com        (canlı domainin)
+     https://aksipal-qr.com        (canlı domainin)
      ```
    - **Authorized redirect URIs** (çok önemli, birebir):
      ```
      http://localhost:3000/api/auth/callback/google
-     https://aksipal.com/api/auth/callback/google
+     https://aksipal-qr.com/api/auth/callback/google
      ```
    - Create → **Client ID** ve **Client secret** verilir.
 
@@ -102,12 +102,12 @@ Aşağıdakileri **Production** (ve istersen Preview) için ekle:
 
 | Değişken | Değer | Nereden |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://aksipal.com` | Kendi domainin |
+| `NEXT_PUBLIC_SITE_URL` | `https://aksipal-qr.com` | Kendi domainin |
 | `DATABASE_URL` | `postgresql://...pooler...` | Neon → Connect (pooled) |
 | `AUTH_SECRET` | yeni rastgele 32 bayt | `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `GOOGLE_CLIENT_ID` | `...apps.googleusercontent.com` | Google Cloud Credentials |
 | `GOOGLE_CLIENT_SECRET` | `...` | Google Cloud Credentials |
-| `AUTH_URL` | `https://aksipal.com` | Kendi domainin |
+| `AUTH_URL` | `https://aksipal-qr.com` | Kendi domainin |
 
 > Not: Üretim için **yeni bir `AUTH_SECRET`** üret (yereldekiyle aynı olmasın).
 
@@ -115,9 +115,9 @@ Aşağıdakileri **Production** (ve istersen Preview) için ekle:
 
 **d. Son iki bağlantıyı tamamla**
 1. **Google**: Credentials’a canlı redirect URI’nin eklendiğinden emin ol:
-   `https://aksipal.com/api/auth/callback/google`.
+   `https://aksipal-qr.com/api/auth/callback/google`.
 2. **OAuth consent screen**’i “Publish” et (test kullanıcı sınırını kaldırmak için).
-3. **Domain**: Vercel → Settings → Domains → `aksipal.com` ekle (mevcut siten varsa
+3. **Domain**: Vercel → Settings → Domains → `aksipal-qr.com` ekle (mevcut siten varsa
    `/qr` ve `/m/...` alt rotaları olarak bağla).
 
 ---
@@ -126,12 +126,12 @@ Aşağıdakileri **Production** (ve istersen Preview) için ekle:
 
 | Değişken | Yerel (`.env.local`) | Canlı (Vercel) | Zorunlu mu? |
 |---|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | `https://aksipal.com` | Evet |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | `https://aksipal-qr.com` | Evet |
 | `DATABASE_URL` | Neon pooled | Neon pooled | DB için |
 | `AUTH_SECRET` | üretildi | yeni üret | Giriş için |
 | `GOOGLE_CLIENT_ID` | Google | Google | Giriş için |
 | `GOOGLE_CLIENT_SECRET` | Google | Google | Giriş için |
-| `AUTH_URL` | (gerekmez) | `https://aksipal.com` | Canlıda evet |
+| `AUTH_URL` | (gerekmez) | `https://aksipal-qr.com` | Canlıda evet |
 
 ---
 
